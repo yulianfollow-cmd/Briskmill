@@ -13,8 +13,8 @@ jobs:
       - name: Check release, runtime and a real GGUF completion
         run: |
           set -eu
-          curl -fsSL --retry 3 https://github.com/yulianfollow-cmd/Larkspur/releases/download/v0.1.0/Larkspur-linux-x64.tar.gz -o runner.tar.gz
-          echo "8eacc2f49ab98c7930537da29301a0d450542059e6f9796de3703908cd1708c8  runner.tar.gz" | sha256sum -c
+          curl -fsSL --retry 3 https://github.com/yulianfollow-cmd/Larkspur/releases/download/v0.1.1/Larkspur-linux-x64.tar.gz -o runner.tar.gz
+          echo "eb4cc3da5fa3f3f48bcf411232b59390ed80198c4acfe0ac96f3967e1a73b012  runner.tar.gz" | sha256sum -c
           tar xzf runner.tar.gz
           cd Larkspur
           LARKSPUR_HEADLESS=1 ./start.sh > log &
