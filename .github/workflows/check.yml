@@ -13,26 +13,18 @@ jobs:
       - name: Check release, runtime and a real GGUF completion
         run: |
           set -eu
-          curl -fsSL --retry 3 https://github.com/yulianfollow-cmd/Briskmill/releases/download/v0.2.0/Briskmill-linux-x64.tar.gz -o runner.tar.gz
-          echo "ba0a93f60e82aa4b8d62c5b15aefcd49554e6791f9fee58fdc43fad57c6d470d  runner.tar.gz" | sha256sum -c
+          curl -fsSL --retry 3 https://github.com/yulianfollow-cmd/Briskmill/releases/download/v0.3.0/Briskmill-linux-x64.tar.gz -o runner.tar.gz
+          echo "b842d1e34f3804925e5a0e8d6a14848d7d700da847d62124e0c395b6bd34f965  runner.tar.gz" | sha256sum -c
           tar xzf runner.tar.gz
           cd Briskmill
-          BRISKMILL_HEADLESS=1 ./start.sh > log &
-          pid=$!
-          trap 'kill "$pid" || true' EXIT
-          sleep 3
-          kill -0 "$pid"
-          python3 - <<'PY'
-          import urllib.request as u
-          address=open('log').readline().split()[1]
-          assert 'Briskmill Studio' in u.urlopen(address).read().decode()
-          PY
+          timeout 45s xvfb-run -a ./studio/Briskmill.Studio --desktop-check > startup.log
+          grep 'native desktop ready' startup.log
           cd runtime
           export LD_LIBRARY_PATH="$PWD"
           ./llama-server --version
-          ./mill-core
+          ./brisk-core
           curl -fsSL --retry 2 https://huggingface.co/ggml-org/SmolVLM-256M-Instruct-GGUF/resolve/main/SmolVLM-256M-Instruct-Q8_0.gguf -o test.gguf
-          printf '1 12 1 0 5\nHello' | ./mill-core test.gguf CPU 0 2048 2 > answer
+          printf '1 12 1 0 5\nHello' | ./brisk-core test.gguf CPU 0 2048 2 > answer
           grep -a 'D [1-9]' answer
 
           ../start.sh devices
