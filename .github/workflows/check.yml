@@ -1,0 +1,36 @@
+name: Linux release smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/check.yml']
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Check release, runtime and a real GGUF completion
+        run: |
+          set -eu
+          curl -fsSL --retry 3 https://github.com/yulianfollow-cmd/Larkspur/releases/download/v0.1.0/Larkspur-linux-x64.tar.gz -o runner.tar.gz
+          echo "8eacc2f49ab98c7930537da29301a0d450542059e6f9796de3703908cd1708c8  runner.tar.gz" | sha256sum -c
+          tar xzf runner.tar.gz
+          cd Larkspur
+          LARKSPUR_HEADLESS=1 ./start.sh > log &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          sleep 3
+          kill -0 "$pid"
+          python3 - <<'PY'
+          import urllib.request as u
+          address=open('log').readline().split()[1]
+          assert 'Larkspur Studio' in u.urlopen(address).read().decode()
+          PY
+          cd runtime
+          export LD_LIBRARY_PATH="$PWD"
+          ./llama-server --version
+          ./lark-core
+          curl -fsSL --retry 2 https://huggingface.co/ggml-org/SmolVLM-256M-Instruct-GGUF/resolve/main/SmolVLM-256M-Instruct-Q8_0.gguf -o test.gguf
+          printf '1 12 1 0 5\nHello' | ./lark-core test.gguf CPU 0 2048 2 > answer
+          grep -a 'D [1-9]' answer
