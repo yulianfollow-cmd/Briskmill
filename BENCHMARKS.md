@@ -25,4 +25,8 @@ tasks = [
 prompt = f'<|im_start|>user\n{i}. {task}<|im_end|>\n<|im_start|>assistant\n'
 ```
 
-These are speed probes. Counting and repetitive formatting do not measure general intelligence. Larger models, long contexts and Linux performance remain untested.
+These are speed probes. Counting and repetitive formatting do not measure general intelligence. The additional 7B measurements below used the same CPU. Linux performance and long contexts remain untested.
+
+## Additional 7B test
+
+Qwen2.5-7B-Instruct-Q4_K_M.gguf from bartowski, SHA-256 65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423. Same CPU settings and prompts, 80 output tokens and three timed runs per task after one excluded initial request. Log formatting took 10.001 s in Larkspur and 10.000 s in Ollama. Prose took 6.295 s and 6.169 s respectively. All six measured pairs matched exactly. See [individual results](seven-trials.csv).

@@ -1,6 +1,10 @@
 # Larkspur
 A free local GGUF runner for Windows and Linux x64. Get the [Windows setup](https://github.com/yulianfollow-cmd/Larkspur/releases/latest/download/Larkspur-Setup.exe) or the [Linux archive](https://github.com/yulianfollow-cmd/Larkspur/releases/latest/download/Larkspur-linux-x64.tar.gz).
 
+## What's new in 0.1.1
+
+Choose charcoal or warm light from the sidebar. The message box is closer to the start of a new chat, and the reading column stays narrow on large screens. Native chat folds completed model reasoning tags. The engine is the same build used in the [0.1.0 comparison](BENCHMARKS.md). The 7B follow-up was essentially tied on log formatting and favored Ollama on prose.
+
 ## First run
 
 - Windows 10/11 x64 • Run the unsigned setup, review the destination and start Larkspur.exe in the folder it opens. A portable zip is available too. Check the release SHA256SUMS before running.

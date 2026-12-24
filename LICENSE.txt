@@ -1,4 +1,4 @@
-Larkspur 0.1.0 — Free binary license
+Larkspur 0.1.1 — Free binary license
 Copyright 2026 Larkspur publisher (github.com/yulianfollow-cmd)
 
 Everyone may install and use the original Larkspur binaries free of charge for lawful personal, educational and business purposes, including internal deployment. You may keep backup copies. All other rights in the original application are reserved. This license grants no right to resell, rebrand or redistribute the original application, except where applicable law allows it.
