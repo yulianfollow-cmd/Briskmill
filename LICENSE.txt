@@ -1,0 +1,8 @@
+Larkspur 0.1.0 — Free binary license
+Copyright 2026 Larkspur publisher (github.com/yulianfollow-cmd)
+
+Everyone may install and use the original Larkspur binaries free of charge for lawful personal, educational and business purposes, including internal deployment. You may keep backup copies. All other rights in the original application are reserved. This license grants no right to resell, rebrand or redistribute the original application, except where applicable law allows it.
+
+Third-party software remains subject to its own licenses, including the MIT license for llama.cpp and ggml. These restrictions do not limit rights under those licenses. No model weights are distributed. You are responsible for the terms of models you choose to use.
+
+Provided as is to the extent permitted by law. Mandatory rights remain in effect. Review generated output and monitor computing load. Contact the publisher through the Larkspur GitHub repository.
