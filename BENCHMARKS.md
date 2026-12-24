@@ -1,3 +1,5 @@
+Archived results for version 0.2.0. [Desktop 0.3.0 prefill results](PREFILL.md)
+
 # Briskmill 0.2.0 vs Ollama 0.40.25
 
 Median generation speed in tokens per second. Higher is faster. The final column gives median elapsed seconds for Briskmill / Ollama, including prompt processing. Matches count byte-identical answers between Briskmill and Ollama. See [per-run results and output digests](throughput.csv).

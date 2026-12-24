@@ -1,15 +1,30 @@
 # Briskmill
 A free local GGUF runner for Windows and Linux x64. Get the [Windows setup](https://github.com/yulianfollow-cmd/Briskmill/releases/latest/download/Briskmill-Setup.exe) or the [Linux archive](https://github.com/yulianfollow-cmd/Briskmill/releases/latest/download/Briskmill-linux-x64.tar.gz).
 
-[Site and walkthrough](https://briskmill.exuberantmorningglory128.chatgpt.site) · [Tokens per second against Ollama](BENCHMARKS.md) · [Raw trials](throughput.csv)
+[Website](https://briskmill.exuberantmorningglory128.chatgpt.site) · [Prefill and decode results](PREFILL.md) · [Release notes](https://github.com/yulianfollow-cmd/Briskmill/releases/latest)
 
-![Briskmill in charcoal](charcoal.jpg)
+![Briskmill Studio](desktop.png)
 
-[See the paper theme](light.jpg) · [Watch the Windows demo](https://github.com/yulianfollow-cmd/Briskmill/releases/download/v0.2.0/Briskmill-demo.mp4) · [Watch the vision test](https://github.com/yulianfollow-cmd/Briskmill/releases/download/v0.2.0/Briskmill-vision-short.mp4)
+[Engine settings](engine.png) · [Paper theme](paper.png)
 
-## Chat or terminal
+## Desktop Studio 0.3.0
 
-Version 0.2.0 adds a command line, persistent JSON Lines for agents, and batched verification of changing number sequences. Use **Run settings → Test generation speed** to compare writing or number generation on the current device and CPU. The fastest device can depend on the task. This build uses Vulkan on compatible GPUs, including integrated devices. We tested AMD Radeon 760M and NVIDIA GTX 960 on Windows. Intel graphics have not been tested. Try CPU if your driver does not list a compatible device.
+On Windows, run the unsigned setup or extract the full ZIP. Double-click **Briskmill Studio.exe**. Keep the studio and runtime folders beside it. Briskmill.exe remains the command-line program. On Ubuntu 24.04 x64 with X11 or XWayland, extract the archive and run **./Briskmill/start.sh**. Install libfontconfig1, libx11-6, libice6, libsm6, libxext6, libgomp1 and libvulkan1 if missing. Studio is an Avalonia desktop application. It communicates with the local runner through process pipes. Vision and reasoning run a separate loopback-only llama.cpp service.
+
+Open Model library to find a trusted GGUF on Hugging Face or open the model folder and copy an existing model there. Refresh and choose Use model. The weight precision is part of your chosen GGUF. A Q4_K_M file is a useful starting point for small systems. Read the model license.
+
+## Engine settings
+
+- For Intel HD or UHD, start with the low-memory profile. It requests six layers, a 2048-token context, 128 prompt batch, 64 microbatch, draft width six and f16 caches. Use Compare CPU / GPU before saving. This profile is experimental. We exercised those settings on AMD and NVIDIA, with no Intel machine available. Older Intel drivers may expose no usable Vulkan device. CPU is always available on supported processors. Leave CPU retry on if the selected GPU fails to load.
+- Max context is bounded by trained context, package limits and available memory. Separate decode and prefill threads, batch and microbatch, GPU layers, Flash Attention, KV placement and precision can be changed. The initial f16 KV cache preserves precision. q8_0 is optional and can change outputs. A quantized value cache forces Flash Attention. No 4-bit KV option ships because it failed a simple correctness check.
+- Set Alternate prompts to RAM or resident to try alternating long documents. See [measurements and limitations](PREFILL.md). Active-prefix reuse remains on. Unload clears the worker.
+- Temperature zero enables optional verified drafting. Above zero use top K, top P, min P and seed. Raw completions remain available in the terminal. Compatibility mode supports its own subset of settings.
+
+## Agent workspace
+
+Open a trusted project folder. In the composer choose **Plan** for read-only work or **Build** for proposed changes. Each task can take eight steps. A local instruction model emits constrained JSON for list, search, read, write, test and done. Give a precise task with filenames. Choose a capable model and raise the reply limit for whole-file edits. Each task starts with its current instruction. Tools are scoped to the selected folder and reject traversal, linked paths and common private filenames. These filters cannot identify every secret. Only select a folder you are comfortable sharing with the local model.
+
+Build shows current and proposed file contents before replacement. Check the entire proposed file. Test choices are Python unittest discovery, Go tests and dotnet test without restore. Each execution requires approval and has a one-minute timeout. Approved tests run with your normal user permissions and may access the network or files outside the workspace. There is no command sandbox. Decline untrusted tests. Keep backups. The app does not automatically commit, upload, or roll back completed edits.
 
 ## Windows terminal
 
@@ -34,13 +49,14 @@ Choose device IDs from `devices` on your machine. For a single run you can pipe 
 
 `bench` runs a warm-up and three measured repetitions of the same prompt per requested device. Use `--prompt` to test your own workload. It recommends the fastest device whose text matched the first measured output across all repeats. Inspect the individual timings when outputs differ.
 
-## First run
+### Advanced command line
 
-- Windows 10/11 x64 • Run the unsigned setup, review the destination and start Briskmill.exe in the folder it opens. A portable zip is available too. Check the release SHA256SUMS before running.
-- Linux x86-64 • Target Ubuntu 24.04 or newer with libgomp1, libvulkan1, xdg-utils and current graphics drivers. Run `tar xzf Briskmill-linux-x64.tar.gz`, then `./Briskmill/start.sh` in a terminal.
-- Keep the terminal open. If your browser does not launch, use the local address it prints. Keep the private session URL to yourself. Select Model library and search Hugging Face. Open a repository, check the model card and license, then pick a single-file GGUF. Start with Qwen/Qwen2.5-1.5B-Instruct-GGUF and Q4_K_M. Large downloads need disk space and RAM.
-- To import a model, use the path shown in Model library → Local model folder and refresh. New installs use ~/Briskmill/models. An existing Larkspur model folder is reused when no new folder exists. Override this folder with BRISKMILL_MODELS. Use trusted files only. The catalog checks SHA-256 against the Hugging Face repository metadata. Gated models, split weights and nested repository paths require manual setup.
-- CPU is the default. Run settings lists Vulkan devices. Try fewer GPU layers if memory is tight. On Windows, only Briskmill's process tree clears VK_ICD_FILENAMES for device discovery. Unload before closing the terminal. Close the tab to clear chats. Remove the version folder to uninstall. Downloaded models stay in the model folder until you remove them.
+```bat
+Briskmill.exe run --model model.gguf --device CPU --context 4096 --batch 512 --micro 128 --prefill-threads 4 --kv-key f16 --kv-value f16 --flash auto --json --prompt "Describe a watermill"
+Briskmill.exe pipe --model model.gguf --cache ram --cache-mb 128
+```
+
+Use --cache resident for the experimental spare-KV branch. In JSON output prefill_seconds includes cache handling and first_token_seconds excludes model loading. Desktop settings persist per user. CLI flags are independent.
 
 ## Modes
 
@@ -50,6 +66,6 @@ Vision & reasoning uses the bundled llama.cpp server on loopback. For images, se
 
 ## Privacy and updates
 
-Inference runs on your computer. The local interface keeps conversations in tab memory. The browser may retain history or cache. Model searches, file listings and downloads contact Hugging Face and its file hosts. External links open their respective sites. No built-in user accounts or analytics. Downloads are separate from the program. Check [Releases](https://github.com/yulianfollow-cmd/Briskmill/releases) for updates. Report bugs without sharing private prompts, credentials or local session links.
+Inference runs on your computer. Desktop chats and tool traces are held in memory. Settings persist in the local application data folder. Clear chats or close Studio to clear chats. Model searches, file listings and downloads contact Hugging Face and its file hosts. External links open their respective sites. No built-in user accounts or analytics. Downloads are separate from the program. Check [Releases](https://github.com/yulianfollow-cmd/Briskmill/releases) for updates. Report bugs without sharing private prompts, credentials or private project files.
 
 Free proprietary application. The original application source is private. Third-party components keep their own licenses. See LICENSE.txt and the included notices. Model licenses apply separately. AI responses can contain errors.
